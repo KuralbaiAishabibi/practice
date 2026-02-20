@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>AI Document Dashboard</title>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-slate-100 h-screen flex overflow-hidden">
+
+    <main class="flex-1 flex flex-col p-8 overflow-y-auto custom-scrollbar">
+        <div class="max-w-4xl mx-auto w-full">
+            <header class="mb-8">
+                <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Document Optimizer</h1>
+                <p class="text-slate-500">Upload and enhance documents before AI extraction.</p>
+            </header>
+
+            <div id="drop-zone" class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-10 text-center hover:border-blue-500 hover:bg-blue-50/50 transition-all cursor-pointer group">
+                <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
+                    <i class="fa-solid fa-plus text-xl"></i>
+                </div>
+                <h3 class="font-semibold text-slate-700">Add New Documents</h3>
+                <p class="text-sm text-slate-400 mt-1">Drag and drop PDFs or Images here</p>
+                <input type="file" id="file-input" class="hidden" multiple>
+            </div>
+
+            <div id="file-list" class="mt-10 space-y-4">
+                <h4 class="font-bold text-slate-700 flex items-center">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-2 text-blue-600"></i>
+                    Processing Queue
+                </h4>
+                </div>
+        </div>
+    </main>
+
+    <aside class="w-96 bg-slate-900 flex flex-col border-l border-slate-800 shadow-2xl">
+        <div class="p-6 border-b border-slate-800">
+            <div class="flex items-center space-x-3 mb-1">
+                <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                <h2 class="text-white font-bold text-lg leading-none">AI Helper</h2>
+            </div>
+            <p class="text-slate-400 text-xs uppercase tracking-widest font-semibold">Excel Generation Mode</p>
+        </div>
+
+        <div class="flex-1 p-6 space-y-6 overflow-y-auto custom-scrollbar">
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700">
+                <p class="text-slate-300 text-sm italic">"Ready! Once your images are enhanced, tell me which columns you need in your Excel file."</p>
+            </div>
+
+            <div>
+                <label class="text-slate-400 text-xs font-bold uppercase block mb-3">Extraction Factors</label>
+                <div class="space-y-2">
+                    <textarea id="ai-instructions" rows="4" 
+                        class="w-full bg-slate-800 border border-slate-700 rounded-lg p-3 text-slate-200 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none placeholder:text-slate-600"
+                        placeholder="e.g. Create a table with Date, Item Name, and Total Price including Tax..."></textarea>
+                </div>
+            </div>
+
+            <div class="p-4 bg-blue-900/20 border border-blue-800/50 rounded-lg">
+                <h4 class="text-blue-300 text-xs font-bold mb-1 uppercase">Tip</h4>
+                <p class="text-blue-200/70 text-[11px]">Better photos mean 99% accuracy in Excel generation.</p>
+            </div>
+        </div>
+
+        <div class="p-6 border-t border-slate-800 bg-slate-900/50">
+            <button class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 rounded-xl transition-all flex items-center justify-center space-x-2 shadow-lg shadow-blue-900/20">
+                <span>Generate Excel</span>
+                <i class="fa-solid fa-file-excel"></i>
+            </button>
+            <p class="text-center text-slate-500 text-[10px] mt-4 uppercase">Gemini 1.5 Flash Engine Connected</p>
+        </div>
+    </aside>
+
+    <script>
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('file-input');
+        const fileList = document.getElementById('file-list');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => handleFiles(e.target.files));
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = "flex items-center justify-between p-5 bg-white rounded-xl border border-slate-200 shadow-sm transition-all hover:shadow-md";
+                const size = (file.size / (1024 * 1024)).toFixed(2);
+                fileItem.innerHTML = `
+                    <div class="flex items-center space-x-4">
+                        <div class="w-10 h-10 bg-slate-100 rounded-lg flex items-center justify-center text-slate-500">
+                             <i class="fa-regular ${file.type.includes('pdf') ? 'fa-file-pdf text-red-500' : 'fa-file-image text-blue-500'} text-lg"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-700">${file.name}</p>
+                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">${size} MB • Status: Enhancing...</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                         <div class="w-2 h-2 bg-blue-500 rounded-full animate-bounce"></div>
+                    </div>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+    </script>
+</body>
+</html>
